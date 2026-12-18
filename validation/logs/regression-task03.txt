@@ -1,0 +1,49 @@
+Regression: Task 03 dashboard tests (synthetic data)
+
+T01 PASS | Normal input: Dashboard lists all records with status summary
+    expected: HTTP 200, rows=24, open=9, pending=10, closed=5
+    observed: HTTP 200, rows=24, open=9, pending=10, closed=5
+T02 PASS | Missing or empty input: Empty input file stops startup with an error
+    expected: startup refused: Input missing or empty: input.csv
+    observed: startup refused: Input missing or empty: input.csv
+T03 PASS | Constraint violation: Viewer tries to close an application from the review screen
+    expected: HTTP 403, message: role 'viewer' not permitted for pending->closed, status after: pending
+    observed: HTTP 403, message: role 'viewer' not permitted for pending->closed, status after: pending
+T04 PASS | Status filter: Filter status=pending
+    expected: HTTP 200, rows=10, statuses=['pending']
+    observed: HTTP 200, rows=10, statuses=['pending']
+T05 PASS | Status filter: Combined filters status=open and reviewer_role=viewer
+    expected: HTTP 200, rows=3
+    observed: HTTP 200, rows=3
+T06 PASS | Status filter: Filters that match nothing show the empty state
+    expected: HTTP 200, rows=0, empty state shown=True
+    observed: HTTP 200, rows=0, empty state shown=True
+T07 PASS | Invalid data values: Filter with an invalid status value
+    expected: HTTP 400, message: invalid filter status=archived, rows=0
+    observed: HTTP 400, message: invalid filter status=archived, rows=0
+T08 PASS | Review screen: Recruiter sees the allowed actions for an open application
+    expected: HTTP 200, actions=['pending', 'closed']
+    observed: HTTP 200, actions=['pending', 'closed']
+T09 PASS | Review screen: Viewer sees a read-only review screen
+    expected: HTTP 200, actions=[], read-only notice shown=True
+    observed: HTTP 200, actions=[], read-only notice shown=True
+T10 PASS | Review screen: Recruiter moves an application to pending from the review screen
+    expected: HTTP 303, redirects to review page=True, dashboard open=8, pending=11, history entries=1
+    observed: HTTP 303, redirects to review page=True, dashboard open=8, pending=11, history entries=1
+T11 PASS | Constraint violation: Closed application offers no actions and cannot be reopened
+    expected: actions=[], POST HTTP 409, message: transition closed->open not defined
+    observed: actions=[], POST HTTP 409, message: transition closed->open not defined
+T12 PASS | Missing record: Review screen for an unknown application
+    expected: HTTP 404, page shows message=True
+    observed: HTTP 404, page shows message=True
+T13 PASS | Integration: A status change made through the API appears on the dashboard
+    expected: API HTTP 200, dashboard closed rows=6, closed card=6
+    observed: API HTTP 200, dashboard closed rows=6, closed card=6
+T14 PASS | Integration: An application created through the API appears on the dashboard
+    expected: API HTTP 201, id=APPLICATION-0025, dashboard total=25, open=10
+    observed: API HTTP 201, id=APPLICATION-0025, dashboard total=25, open=10
+T15 PASS | Invalid data values: Startup with invalid status and malformed id
+    expected: startup refused: row 1: invalid status=archived; bad application_id BAD-ID
+    observed: startup refused: row 1: invalid status=archived; bad application_id BAD-ID
+
+Summary: 15/15 passed

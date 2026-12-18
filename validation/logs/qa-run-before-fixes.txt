@@ -1,0 +1,98 @@
+Task 04 QA run (synthetic data) [before-fixes]
+
+T01 PASS | Normal input: Dashboard and API list all 24 records
+    expected: dashboard HTTP 200, rows=24, API count=24
+    observed: dashboard HTTP 200, rows=24, API count=24
+T02 PASS | Missing or empty input: Empty input file stops startup with an error
+    expected: startup refused: Input missing or empty: input.csv
+    observed: startup refused: Input missing or empty: input.csv
+T03 PASS | Constraint violation: Viewer tries to close a pending application
+    expected: HTTP 403, status after: pending
+    observed: HTTP 403, status after: pending
+T04 FAIL | Invalid transitions: All 9 state pairs x 2 roles match the documented rules
+    expected: 18/18 combinations as expected
+    observed: 13/18 combinations as expected; first mismatch: viewer open->open got 409, expected 403
+    open     -> open     as recruiter expected 409 observed 409 ok
+    open     -> open     as viewer    expected 403 observed 409 MISMATCH
+    open     -> pending  as recruiter expected 200 observed 200 ok
+    open     -> pending  as viewer    expected 403 observed 403 ok
+    open     -> closed   as recruiter expected 200 observed 200 ok
+    open     -> closed   as viewer    expected 403 observed 403 ok
+    pending  -> open     as recruiter expected 200 observed 200 ok
+    pending  -> open     as viewer    expected 403 observed 403 ok
+    pending  -> pending  as recruiter expected 409 observed 409 ok
+    pending  -> pending  as viewer    expected 403 observed 409 MISMATCH
+    pending  -> closed   as recruiter expected 200 observed 200 ok
+    pending  -> closed   as viewer    expected 403 observed 403 ok
+    closed   -> open     as recruiter expected 409 observed 409 ok
+    closed   -> open     as viewer    expected 403 observed 409 MISMATCH
+    closed   -> pending  as recruiter expected 409 observed 409 ok
+    closed   -> pending  as viewer    expected 403 observed 409 MISMATCH
+    closed   -> closed   as recruiter expected 409 observed 409 ok
+    closed   -> closed   as viewer    expected 403 observed 409 MISMATCH
+T05 PASS | Invalid transitions: Closed is terminal for a recruiter
+    expected: codes=[409, 409, 409], status after: closed
+    observed: codes=[409, 409, 409], status after: closed
+T06 PASS | Invalid transitions: Invalid status values are rejected without a change
+    expected: codes=[400, 400, 400, 400, 400, 400, 400, 400], status after: open
+    observed: codes=[400, 400, 400, 400, 400, 400, 400, 400], status after: open
+T07 PASS | Invalid transitions: Malformed request bodies are rejected
+    expected: codes=[400, 400, 400, 400, 400], status after: open
+    observed: codes=[400, 400, 400, 400, 400], status after: open
+T08 PASS | Invalid transitions: Unknown application returns 404
+    expected: PATCH HTTP 404, review page HTTP 404
+    observed: PATCH HTTP 404, review page HTTP 404
+T09 PASS | Unauthorized access: Missing X-Actor-Role header is rejected
+    expected: HTTP 400, status after: open
+    observed: HTTP 400, status after: open
+T10 PASS | Unauthorized access: Invalid or wrong-case role headers are rejected
+    expected: codes=[400, 400, 400, 400, 400, 400], status after: open
+    observed: codes=[400, 400, 400, 400, 400, 400], status after: open
+T11 FAIL | Unauthorized access: Viewer is refused on 72 attempts and nothing changes
+    expected: attempts=72, all HTTP 403=True, records changed=0
+    observed: attempts=72, all HTTP 403=False, records changed=0
+T12 PASS | Unauthorized access: Viewer is refused on the review screen, no history entry
+    expected: HTTP 403, status after: pending, history entries=0
+    observed: HTTP 403, status after: pending, history entries=0
+T13 PASS | Unauthorized access: Invalid actor value on the dashboard is rejected
+    expected: codes=[400, 400, 400], status after: open
+    observed: codes=[400, 400, 400], status after: open
+T14 PASS | Unauthorized access: Viewer never sees action buttons on any record
+    expected: records checked=24, records showing action buttons=0
+    observed: records checked=24, records showing action buttons=0
+T15 PASS | Unauthorized access: GET requests never change data
+    expected: status after GETs: open, GET on status endpoint HTTP 405
+    observed: status after GETs: open, GET on status endpoint HTTP 405
+T16 PASS | Unauthorized access: Unsupported methods return 405
+    expected: codes=[405, 405, 405, 405, 405], record still present=True
+    observed: codes=[405, 405, 405, 405, 405], record still present=True
+T17 PASS | Unauthorized access: Source, data and config files are not served
+    expected: 10 paths requested, all HTTP 404=True
+    observed: 10 paths requested, all HTTP 404=True
+T18 PASS | Unauthorized access: Script text in data is escaped on the pages
+    expected: create HTTP 201, raw script tag shown=False, escaped text shown=True
+    observed: create HTTP 201, raw script tag shown=False, escaped text shown=True
+T19 PASS | Invalid data values: Startup with invalid status and malformed id is refused
+    expected: startup refused: row 1: invalid status=archived; bad application_id BAD-ID
+    observed: startup refused: row 1: invalid status=archived; bad application_id BAD-ID
+T20 FAIL | Invalid data values: Create rejects invalid, null and non-text values
+    expected: codes=[400, 400, 400, 400, 400, 400, 400, 400, 400], records after=24
+    observed: codes=[400, 400, 400, 400, 400, 201, 201, 201, 201], records after=28
+T21 FAIL | Invalid data values: Application id with a trailing newline is refused
+    expected: startup refused
+    observed: startup accepted the record
+T22 PASS | Side effects: After all rejected attempts no record has changed
+    expected: records changed=0, count=24, cards=9/10/5, history entries=0
+    observed: records changed=0, count=24, cards=9/10/5, history entries=0
+T23 PASS | Deployment: Live HTTP smoke test on a real local server
+    expected: dashboard HTTP 200 rows=24; API HTTP 200 count=24; viewer PATCH HTTP 403; /console HTTP 404; host 127.0.0.1
+    observed: dashboard HTTP 200 rows=24; API HTTP 200 count=24; viewer PATCH HTTP 403; /console HTTP 404; host 127.0.0.1
+T24 PASS | Deployment: Deployment gate blocks when a check fails
+    expected: all checks pass -> deploy allowed=True; one check fails -> deploy allowed=False
+    observed: all checks pass -> deploy allowed=True; one check fails -> deploy allowed=False
+T25 PASS | Deployment: Debug mode is off and the demo binds to 127.0.0.1
+    expected: app debug=False, demo host=127.0.0.1
+    observed: app debug=False, demo host=127.0.0.1
+
+Summary: 21/25 passed
+Failed: T04, T11, T20, T21

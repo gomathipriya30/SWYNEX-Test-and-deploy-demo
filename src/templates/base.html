@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Recruiter Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('dashboard', actor=actor) }}">Recruitment Portal <span>Recruiter Dashboard</span></a>
+      <nav class="actor" aria-label="Viewing as">
+        <span class="actor-label">Viewing as</span>
+        {% for r in actor_roles %}
+        <a class="actor-pill{% if r == actor %} active{% endif %}" href="{{ switch[r] }}">{{ r }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <p class="synthetic">All records on this screen are synthetic practice data.</p>
+    {% for e in errors %}
+    <div class="notice notice-error" role="alert">{{ e }}</div>
+    {% endfor %}
+    {% if notice %}
+    <div class="notice notice-success" role="status">{{ notice }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

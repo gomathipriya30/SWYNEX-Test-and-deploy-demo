@@ -1,0 +1,26 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input: Dashboard and API list all 24 records,"dashboard HTTP 200, rows=24, API count=24","dashboard HTTP 200, rows=24, API count=24",PASS,validation/logs/qa-run.txt
+T02,Missing or empty input: Empty input file stops startup with an error,startup refused: Input missing or empty: input.csv,startup refused: Input missing or empty: input.csv,PASS,validation/logs/qa-run.txt
+T03,Constraint violation: Viewer tries to close a pending application,"HTTP 403, status after: pending","HTTP 403, status after: pending",PASS,validation/logs/qa-run.txt
+T04,Invalid transitions: All 9 state pairs x 2 roles match the documented rules,18/18 combinations as expected,18/18 combinations as expected,PASS,validation/logs/qa-run.txt
+T05,Invalid transitions: Closed is terminal for a recruiter,"codes=[409, 409, 409], status after: closed","codes=[409, 409, 409], status after: closed",PASS,validation/logs/qa-run.txt
+T06,Invalid transitions: Invalid status values are rejected without a change,"codes=[400, 400, 400, 400, 400, 400, 400, 400], status after: open","codes=[400, 400, 400, 400, 400, 400, 400, 400], status after: open",PASS,validation/logs/qa-run.txt
+T07,Invalid transitions: Malformed request bodies are rejected,"codes=[400, 400, 400, 400, 400], status after: open","codes=[400, 400, 400, 400, 400], status after: open",PASS,validation/logs/qa-run.txt
+T08,Invalid transitions: Unknown application returns 404,"PATCH HTTP 404, review page HTTP 404","PATCH HTTP 404, review page HTTP 404",PASS,validation/logs/qa-run.txt
+T09,Unauthorized access: Missing X-Actor-Role header is rejected,"HTTP 400, status after: open","HTTP 400, status after: open",PASS,validation/logs/qa-run.txt
+T10,Unauthorized access: Invalid or wrong-case role headers are rejected,"codes=[400, 400, 400, 400, 400, 400], status after: open","codes=[400, 400, 400, 400, 400, 400], status after: open",PASS,validation/logs/qa-run.txt
+T11,Unauthorized access: Viewer is refused on 72 attempts and nothing changes,"attempts=72, all HTTP 403=True, records changed=0","attempts=72, all HTTP 403=True, records changed=0",PASS,validation/logs/qa-run.txt
+T12,"Unauthorized access: Viewer is refused on the review screen, no history entry","HTTP 403, status after: pending, history entries=0","HTTP 403, status after: pending, history entries=0",PASS,validation/logs/qa-run.txt
+T13,Unauthorized access: Invalid actor value on the dashboard is rejected,"codes=[400, 400, 400], status after: open","codes=[400, 400, 400], status after: open",PASS,validation/logs/qa-run.txt
+T14,Unauthorized access: Viewer never sees action buttons on any record,"records checked=24, records showing action buttons=0","records checked=24, records showing action buttons=0",PASS,validation/logs/qa-run.txt
+T15,Unauthorized access: GET requests never change data,"status after GETs: open, GET on status endpoint HTTP 405","status after GETs: open, GET on status endpoint HTTP 405",PASS,validation/logs/qa-run.txt
+T16,Unauthorized access: Unsupported methods return 405,"codes=[405, 405, 405, 405, 405], record still present=True","codes=[405, 405, 405, 405, 405], record still present=True",PASS,validation/logs/qa-run.txt
+T17,"Unauthorized access: Source, data and config files are not served","10 paths requested, all HTTP 404=True","10 paths requested, all HTTP 404=True",PASS,validation/logs/qa-run.txt
+T18,Unauthorized access: Script text in data is escaped on the pages,"create HTTP 201, raw script tag shown=False, escaped text shown=True","create HTTP 201, raw script tag shown=False, escaped text shown=True",PASS,validation/logs/qa-run.txt
+T19,Invalid data values: Startup with invalid status and malformed id is refused,startup refused: row 1: invalid status=archived; bad application_id BAD-ID,startup refused: row 1: invalid status=archived; bad application_id BAD-ID,PASS,validation/logs/qa-run.txt
+T20,"Invalid data values: Create rejects invalid, null and non-text values","codes=[400, 400, 400, 400, 400, 400, 400, 400, 400], records after=24","codes=[400, 400, 400, 400, 400, 400, 400, 400, 400], records after=24",PASS,validation/logs/qa-run.txt
+T21,Invalid data values: Application id with a trailing newline is refused,startup refused,startup refused,PASS,validation/logs/qa-run.txt
+T22,Side effects: After all rejected attempts no record has changed,"records changed=0, count=24, cards=9/10/5, history entries=0","records changed=0, count=24, cards=9/10/5, history entries=0",PASS,validation/logs/qa-run.txt
+T23,Deployment: Live HTTP smoke test on a real local server,dashboard HTTP 200 rows=24; API HTTP 200 count=24; viewer PATCH HTTP 403; /console HTTP 404; host 127.0.0.1,dashboard HTTP 200 rows=24; API HTTP 200 count=24; viewer PATCH HTTP 403; /console HTTP 404; host 127.0.0.1,PASS,validation/logs/qa-run.txt
+T24,Deployment: Deployment gate blocks when a check fails,all checks pass -> deploy allowed=True; one check fails -> deploy allowed=False,all checks pass -> deploy allowed=True; one check fails -> deploy allowed=False,PASS,validation/logs/qa-run.txt
+T25,Deployment: Debug mode is off and the demo binds to 127.0.0.1,"app debug=False, demo host=127.0.0.1","app debug=False, demo host=127.0.0.1",PASS,validation/logs/qa-run.txt

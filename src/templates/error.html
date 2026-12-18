@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Recruiter Dashboard{% endblock %}
+{% block content %}
+<div class="empty" id="error-page">
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard', actor=actor) }}">Back to applications</a>
+</div>
+{% endblock %}

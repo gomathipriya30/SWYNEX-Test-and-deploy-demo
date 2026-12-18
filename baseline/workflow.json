@@ -1,0 +1,10 @@
+{
+  "states": ["open", "pending", "closed"],
+  "terminal_states": ["closed"],
+  "transitions": [
+    {"from": "open",    "to": "pending", "allowed_roles": ["recruiter"]},
+    {"from": "pending", "to": "open",    "allowed_roles": ["recruiter"]},
+    {"from": "pending", "to": "closed",  "allowed_roles": ["recruiter"]},
+    {"from": "open",    "to": "closed",  "allowed_roles": ["recruiter"]}
+  ]
+}

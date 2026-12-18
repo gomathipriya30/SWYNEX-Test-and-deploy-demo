@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Application record (SYNTHETIC practice data)",
+  "type": "object",
+  "required": ["application_id", "role", "status", "submitted_date", "reviewer_role"],
+  "properties": {
+    "application_id": {"type": "string", "pattern": "^APPLICATION-\\d{4}$"},
+    "role": {"enum": ["owner", "agent", "requester"]},
+    "status": {"enum": ["open", "pending", "closed"]},
+    "submitted_date": {"type": "string", "description": "Intended: ISO 8601. Practice data contains placeholders."},
+    "reviewer_role": {"enum": ["recruiter", "viewer"]}
+  },
+  "additionalProperties": false
+}

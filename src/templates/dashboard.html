@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Applications - Recruiter Dashboard{% endblock %}
+{% block content %}
+<h1>Applications</h1>
+
+<section class="cards" aria-label="Status summary">
+  <a class="card card-all{% if not active.get('status') %} selected{% endif %}" href="{{ url_for('dashboard', actor=actor) }}">
+    <span class="card-label">All</span>
+    <span class="card-count" data-status="all">{{ total }}</span>
+  </a>
+  {% for s in statuses %}
+  <a class="card card-{{ s }}{% if active.get('status') == s %} selected{% endif %}" href="{{ url_for('dashboard', status=s, actor=actor) }}">
+    <span class="card-label">{{ s|capitalize }}</span>
+    <span class="card-count" data-status="{{ s }}">{{ counts[s] }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<form class="filters" method="get" action="{{ url_for('dashboard') }}">
+  <input type="hidden" name="actor" value="{{ actor }}">
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}"{% if active.get('status') == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Role
+    <select name="role">
+      <option value="">All</option>
+      {% for r in roles %}<option value="{{ r }}"{% if active.get('role') == r %} selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Reviewer role
+    <select name="reviewer_role">
+      <option value="">All</option>
+      {% for r in actor_roles %}<option value="{{ r }}"{% if active.get('reviewer_role') == r %} selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-primary" type="submit">Apply filters</button>
+  <a class="btn btn-link" href="{{ url_for('dashboard', actor=actor) }}">Clear filters</a>
+</form>
+
+{% if not errors %}
+<p class="result-count" id="result-count">Showing {{ items|length }} of {{ total }} applications</p>
+{% endif %}
+
+{% if items %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Application</th><th>Role</th><th>Status</th><th>Submitted date</th><th>Reviewer role</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in items %}
+      <tr class="app-row" data-status="{{ r['status'] }}">
+        <td><a href="{{ url_for('review', application_id=r['application_id'], actor=actor) }}">{{ r['application_id'] }}</a></td>
+        <td>{{ r['role'] }}</td>
+        <td><span class="badge badge-{{ r['status'] }}">{{ r['status'] }}</span></td>
+        <td>{{ r['submitted_date'] }}</td>
+        <td>{{ r['reviewer_role'] }}</td>
+        <td class="right"><a class="btn btn-small" href="{{ url_for('review', application_id=r['application_id'], actor=actor) }}">Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif not errors %}
+<div class="empty" id="empty-state">
+  <p>No applications match these filters.</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard', actor=actor) }}">Clear filters</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Review {{ rec['application_id'] }} - Recruiter Dashboard{% endblock %}
+{% block content %}
+<p><a class="back" href="{{ url_for('dashboard', actor=actor) }}">&larr; Back to applications</a></p>
+<h1>Review {{ rec['application_id'] }} <span class="badge badge-{{ rec['status'] }}" id="current-status">{{ rec['status'] }}</span></h1>
+
+<div class="grid">
+  <section class="panel" aria-label="Application details">
+    <h2>Application details</h2>
+    <dl class="details">
+      <dt>Application ID</dt><dd>{{ rec['application_id'] }}</dd>
+      <dt>Role</dt><dd>{{ rec['role'] }}</dd>
+      <dt>Status</dt><dd>{{ rec['status'] }}</dd>
+      <dt>Submitted date</dt>
+      <dd>{{ rec['submitted_date'] }}
+        {% if not is_iso_date(rec['submitted_date']) %}<span class="hint">placeholder value, not an ISO date (kept as supplied)</span>{% endif %}
+      </dd>
+      <dt>Reviewer role</dt><dd>{{ rec['reviewer_role'] }}</dd>
+    </dl>
+  </section>
+
+  <section class="panel" aria-label="Decision">
+    <h2>Decision</h2>
+    <p class="muted">Viewing as <strong>{{ actor }}</strong></p>
+    {% if options %}
+    <form method="post" action="{{ url_for('review_update', application_id=rec['application_id']) }}" class="actions">
+      <input type="hidden" name="actor" value="{{ actor }}">
+      {% for value, label in options %}
+      <button type="submit" name="status" value="{{ value }}" class="btn btn-{{ 'danger' if value == 'closed' else 'primary' }}">{{ label }}</button>
+      {% endfor %}
+    </form>
+    {% else %}
+    <div class="notice notice-info" id="no-actions">{{ reason }}</div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel" aria-label="Review history">
+  <h2>Review history</h2>
+  {% if history %}
+  <ol class="history">
+    {% for h in history %}
+    <li class="history-item">{{ h['from'] }} &rarr; {{ h['to'] }} <span class="muted">by {{ h['by'] }}</span></li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted" id="no-history">No status changes recorded in this session.</p>
+  {% endif %}
+</section>
+{% endblock %}
